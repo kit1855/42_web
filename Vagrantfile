@@ -1,0 +1,27 @@
+# -*- mode: ruby -*-
+# vim: set ft=ruby :
+
+# Указываем зеркало для скачивания образов
+ENV['VAGRANT_SERVER_URL'] = 'https://vagrant.elab.pro'
+
+Vagrant.configure("2") do |config|
+
+  config.vm.define "web" do |web|
+    web.vm.box = "almalinux/9"
+    web.vm.hostname = "web"
+    web.vm.provider "virtualbox" do |v|
+      v.memory = 16384
+      v.cpus = 4
+    end
+
+    web.vm.network "forwarded_port", guest: 8081, host: 8081
+    web.vm.network "forwarded_port", guest: 8082, host: 8082
+    web.vm.network "forwarded_port", guest: 8083, host: 8083
+
+    web.vm.provision "shell",
+      run: "always",
+      inline: <<-SHELL
+        echo "web"
+      SHELL
+  end
+end
