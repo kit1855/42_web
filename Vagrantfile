@@ -23,5 +23,12 @@ Vagrant.configure("2") do |config|
       inline: <<-SHELL
         echo "web"
       SHELL
+
+    web.vm.provision "ansible_local" do |ansible|
+      ansible.playbook = "web.yml"
+      ansible.inventory_path = "hosts.ini"
+      ansible.limit = "all"
+      ansible.install = true
+    end
   end
 end
