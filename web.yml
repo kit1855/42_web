@@ -1,35 +1,31 @@
 ---
-- name: Configure web (local)
+- name: Configure web (local) (nginx + php-fpm (laravel/wordpress) + python (flask/django) + js(react/angular))
   hosts: localhost
   connection: local
   become: true
   tasks:
-    - name: Установить chrony
+    - name: Установить nginx
       ansible.builtin.dnf:
-        name: chrony
+        name: nginx
         state: present
 
-    - name: Запустить и включить chronyd
+    - name: Запустить и включить nginx
       ansible.builtin.service:
-        name: chronyd
+        name: nginx
         state: started
         enabled: true
 
-    - name: Установить freeipa-client
+    - name: Установить php-fpm
       ansible.builtin.dnf:
-        name: freeipa-client
+        name: php-fpm
         state: present
 
-    - name: Подключить client2 к FreeIPA
-      ansible.builtin.command:
-        cmd: >
-          ipa-client-install
-          --unattended
-          --mkhomedir
-          --domain=OTUS.LAN
-          --server=ipa.otus.lan
-          --no-ntp
-          -p admin
-          -w otus2022
-      args:
-        creates: /etc/ipa/default.conf
+    - name: Установить python
+      ansible.builtin.dnf:
+        name: python
+        state: present
+
+    - name: Установить js
+      ansible.builtin.dnf:
+        name: js
+        state: present
