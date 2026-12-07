@@ -1,0 +1,35 @@
+---
+- name: Configure web (local)
+  hosts: localhost
+  connection: local
+  become: true
+  tasks:
+    - name: Установить chrony
+      ansible.builtin.dnf:
+        name: chrony
+        state: present
+
+    - name: Запустить и включить chronyd
+      ansible.builtin.service:
+        name: chronyd
+        state: started
+        enabled: true
+
+    - name: Установить freeipa-client
+      ansible.builtin.dnf:
+        name: freeipa-client
+        state: present
+
+    - name: Подключить client2 к FreeIPA
+      ansible.builtin.command:
+        cmd: >
+          ipa-client-install
+          --unattended
+          --mkhomedir
+          --domain=OTUS.LAN
+          --server=ipa.otus.lan
+          --no-ntp
+          -p admin
+          -w otus2022
+      args:
+        creates: /etc/ipa/default.conf
