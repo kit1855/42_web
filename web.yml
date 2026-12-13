@@ -133,7 +133,7 @@
       notify: reload nginx
 
     - name: Разрешить nginx слушать порт 8083 в SELinux
-      ansible.builtin.command: semanage port -a -t http_port_t -p tcp 8083
+      ansible.builtin.command: semanage port -m -t http_port_t -p tcp 8083
       changed_when: false
       failed_when: false
 
@@ -147,6 +147,11 @@
         name: nodejs
         state: present
 
+    - name: Принудительный перезапуск nginx
+      ansible.builtin.service:
+        name: nginx
+        state: restarted
+        
   handlers:
     - name: reload nginx
       ansible.builtin.service:
