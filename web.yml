@@ -20,6 +20,100 @@
         name: php-fpm
         state: present
 
+    - name: Установить MySQL-сервер
+      ansible.builtin.dnf:
+        name: mysql-server
+        state: present
+
+    - name: Запустить и включить MySQL
+      ansible.builtin.service:
+        name: mysqld
+        state: started
+        enabled: true
+
+    - name: Установить PHP-расширения для WordPress
+      ansible.builtin.dnf:
+        name:
+          - php-mysqlnd
+          - php-gd
+          - php-xml
+          - php-mbstring
+          - php-json
+          - php-curl
+          - php-zip
+          - php-intl
+          - php-opcache
+        state: present
+
+    - name: Установить tar и unzip (для распаковки WordPress)
+      ansible.builtin.dnf:
+        name:
+          - tar
+          - unzip
+        state: present
+
+    - name: Скачать WordPress
+      ansible.builtin.get_url:
+        url: https://wordpress.org/latest.tar.gz
+        dest: /tmp/wordpress.tar.gz
+        mode: '0644'
+
+    - name: Распаковать WordPress в /var/www
+      ansible.builtin.unarchive:
+        src: /tmp/wordpress.tar.gz
+        dest: /var/www
+        remote_src: true
+        creates: /var/www/wordpress
+
+    - name: Выставить владельца на файлы WordPress
+      ansible.builtin.file:
+        path: /var/www/wordpress
+        state: directory
+        recurse: true
+        owner: apache
+        group: apache
+        mode: '0755'
+
+    - name: Создать базу данных wordpress
+      ansible.builtin.shell: |
+        mysql -e "CREATE DATABASE IF NOT EXISTS wordpress CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+        mysql -e "CREATE USER IF NOT EXISTS 'wpuser'@'localhost' IDENTIFIED BY 'wppassword';"
+        mysql -e "GRANT ALL PRIVILEGES ON wordpress.* TO 'wpuser'@'localhost';"
+        mysql -e "FLUSH PRIVILEGES;"
+      changed_when: false
+
+    - name: Создать wp-config.php
+      ansible.builtin.copy:
+        dest: /var/www/wordpress/wp-config.php
+        owner: apache
+        group: apache
+        mode: '0644'
+        content: |
+          <?php
+          define('DB_NAME', 'wordpress');
+          define('DB_USER', 'wpuser');
+          define('DB_PASSWORD', 'wppassword');
+          define('DB_HOST', 'localhost');
+          define('DB_CHARSET', 'utf8mb4');
+          define('DB_COLLATE', '');
+          define('AUTH_KEY',         'put-your-unique-phrase-here');
+          define('SECURE_AUTH_KEY',  'put-your-unique-phrase-here');
+          define('LOGGED_IN_KEY',    'put-your-unique-phrase-here');
+          define('NONCE_KEY',        'put-your-unique-phrase-here');
+          define('AUTH_SALT',        'put-your-unique-phrase-here');
+          define('SECURE_AUTH_SALT', 'put-your-unique-phrase-here');
+          define('LOGGED_IN_SALT',   'put-your-unique-phrase-here');
+          define('NONCE_SALT',       'put-your-unique-phrase-here');
+          $table_prefix = 'wp_';
+          define('WP_DEBUG', false);
+          if ( ! defined('ABSPATH') ) {
+              define('ABSPATH', __DIR__ . '/');
+          }
+          require_once ABSPATH . 'wp-settings.php';
+
+
+####
+
     - name: Установить python
       ansible.builtin.dnf:
         name: python
