@@ -111,8 +111,21 @@
           }
           require_once ABSPATH . 'wp-settings.php';
 
+    - name: Скопировать конфиг nginx для WordPress
+      ansible.builtin.copy:
+        src: /vagrant/nginx-wordpress.conf
+        dest: /etc/nginx/conf.d/wordpress.conf
+        owner: root
+        group: root
+        mode: '0644'
+      notify: reload nginx
 
-####
+    - name: Открыть порт 8083 в firewalld
+      ansible.posix.firewalld:
+        port: 8083/tcp
+        permanent: true
+        state: enabled
+        immediate: true
 
     - name: Установить python
       ansible.builtin.dnf:
@@ -123,3 +136,9 @@
       ansible.builtin.dnf:
         name: nodejs
         state: present
+
+  handlers:
+    - name: reload nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
