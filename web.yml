@@ -132,6 +132,11 @@
         mode: '0644'
       notify: reload nginx
 
+    - name: Разрешить nginx слушать порт 8083 в SELinux
+      ansible.builtin.command: semanage port -a -t http_port_t -p tcp 8083
+      changed_when: false
+      failed_when: false
+
     - name: Установить python
       ansible.builtin.dnf:
         name: python3
@@ -146,4 +151,4 @@
     - name: reload nginx
       ansible.builtin.service:
         name: nginx
-        state: reloaded
+        state: restarted
