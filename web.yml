@@ -70,8 +70,8 @@
         path: /var/www/wordpress
         state: directory
         recurse: true
-        owner: apache
-        group: apache
+        owner: nginx
+        group: nginx
         mode: '0755'
 
     - name: Создать базу данных wordpress
