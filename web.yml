@@ -142,6 +142,71 @@
         name: python3
         state: present
 
+    - name: Установить python3-pip
+      ansible.builtin.dnf:
+        name: python3-pip
+        state: present
+
+    - name: Установить Django и gunicorn
+      ansible.builtin.pip:
+        name:
+          - django
+          - gunicorn
+        state: present
+
+    - name: Создать директорию для Django
+      ansible.builtin.file:
+        path: /opt/django
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Создать Django-проект
+      ansible.builtin.command: django-admin startproject mysite /opt/django
+      args:
+        creates: /opt/django/manage.py
+
+    - name: Создать systemd-сервис для gunicorn
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/gunicorn.service
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          [Unit]
+          Description=gunicorn daemon for Django
+          After=network.target
+
+          [Service]
+          User=root
+          Group=root
+          WorkingDirectory=/opt/django
+          ExecStart=/usr/local/bin/gunicorn --workers 2 --bind 127.0.0.1:8001 mysite.wsgi:application
+
+          [Install]
+          WantedBy=multi-user.target
+
+    - name: Запустить и включить gunicorn
+      ansible.builtin.systemd:
+        name: gunicorn
+        state: restarted
+        daemon_reload: true
+        enabled: true
+
+    - name: Скопировать конфиг nginx для Django
+      ansible.builtin.copy:
+        src: /vagrant/nginx-django.conf
+        dest: /etc/nginx/conf.d/django.conf
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Разрешить nginx слушать порт 8081 в SELinux
+      ansible.builtin.command: semanage port -m -t http_port_t -p tcp 8081
+      changed_when: false
+      failed_when: false
+      
     - name: Установить Node.js
       ansible.builtin.dnf:
         name: nodejs
