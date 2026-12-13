@@ -132,14 +132,6 @@
         mode: '0644'
       notify: reload nginx
 
-    - name: Открыть порт 8083 в firewalld
-      ansible.builtin.command: firewall-cmd --permanent --add-port=8083/tcp
-      changed_when: false
-
-    - name: Применить правила firewalld
-      ansible.builtin.command: firewall-cmd --reload
-      changed_when: false
-
     - name: Установить python
       ansible.builtin.dnf:
         name: python3
