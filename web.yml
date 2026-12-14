@@ -206,6 +206,10 @@
       ansible.builtin.command: semanage port -m -t http_port_t -p tcp 8081
       changed_when: false
       failed_when: false
+
+    - name: Разрешить nginx исходящие сетевые соединения в SELinux
+      ansible.builtin.command: setsebool -P httpd_can_network_connect on
+      changed_when: false
       
     - name: Установить Node.js
       ansible.builtin.dnf:
