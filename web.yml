@@ -163,7 +163,7 @@
         mode: '0755'
 
     - name: Создать Django-проект
-      ansible.builtin.command: django-admin startproject mysite /opt/django
+      ansible.builtin.command: python3 -m django startproject mysite /opt/django
       args:
         creates: /opt/django/manage.py
 
