@@ -216,6 +216,62 @@
         name: nodejs
         state: present
 
+    - name: Создать директорию для Node.js приложения
+      ansible.builtin.file:
+        path: /opt/node
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Скопировать Node.js приложение
+      ansible.builtin.copy:
+        src: /vagrant/node-app.js
+        dest: /opt/node/app.js
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Создать systemd-сервис для Node.js
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/node-app.service
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          [Unit]
+          Description=Node.js HTTP server
+          After=network.target
+
+          [Service]
+          User=root
+          Group=root
+          WorkingDirectory=/opt/node
+          ExecStart=/usr/bin/node /opt/node/app.js
+
+          [Install]
+          WantedBy=multi-user.target
+
+    - name: Запустить и включить Node.js сервис
+      ansible.builtin.systemd:
+        name: node-app
+        state: restarted
+        daemon_reload: true
+        enabled: true
+
+    - name: Скопировать конфиг nginx для Node.js
+      ansible.builtin.copy:
+        src: /vagrant/nginx-node.conf
+        dest: /etc/nginx/conf.d/node.conf
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Разрешить nginx слушать порт 8082 в SELinux
+      ansible.builtin.command: semanage port -m -t http_port_t -p tcp 8082
+      changed_when: false
+      failed_when: false
+
     - name: Принудительный перезапуск nginx
       ansible.builtin.service:
         name: nginx
