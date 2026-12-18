@@ -14,11 +14,14 @@ Vagrant.configure("2") do |config|
       v.cpus = 4
     end
 
-    # проброс портов с хостовой машины на виртуалку
+    # проброс портов с хостовой машины на виртуалку. 
+    # Всё что на хосте будет приходить на эти порты,
+    # будет передваться на соответстующие порты виртуалки.
     web.vm.network "forwarded_port", guest: 8081, host: 8081
     web.vm.network "forwarded_port", guest: 8082, host: 8082
     web.vm.network "forwarded_port", guest: 8083, host: 8083
 
+    # просто пусть это будет тут на всякий случай
     web.vm.provision "shell",
       run: "always",
       inline: <<-SHELL
