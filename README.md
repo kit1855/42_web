@@ -8,17 +8,13 @@
 
 **web.yml** - плэйбук
 
-**build_video.py** - 
+**nginx-django.conf** - конфигурационный файл сервиса Django
 
-**nginx-django.conf** - 
+**nginx-node.conf** - конфигурационный файл сервиса Node.js
 
-**nginx-node.conf** - 
+**nginx-wordpress.conf** - конфигурационный файл сервиса Wordpress
 
-**nginx-wordpress.conf** - 
-
-**node-app.js** - 
-
-
+**node-app.js** - программа на языке javascript для сервиса Node.js
 
 Результат работы стенда:
 
