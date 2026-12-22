@@ -8,6 +8,18 @@
 
 **web.yml** - плэйбук
 
+**build_video.py** - 
+
+**nginx-django.conf** - 
+
+**nginx-node.conf** - 
+
+**nginx-wordpress.conf** - 
+
+**node-app.js** - 
+
+
+
 Результат работы стенда:
 
 Если зайти в браузере по ссылке, то nginx покажет работу соответствующешго сервиса:
