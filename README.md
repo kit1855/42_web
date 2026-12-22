@@ -1,12 +1,10 @@
 # 42_web
 
-**dz** - описание домашнего задания
-
 **Vagrantfile** - файл для запуска стенда
 
-**hosts.ini** - инвентарный файл
+**dz** - описание домашнего задания
 
-**web.yml** - плэйбук
+**hosts.ini** - инвентарный файл
 
 **nginx-django.conf** - конфигурационный файл nginx для проксирования сервиса Django
 
@@ -15,6 +13,8 @@
 **nginx-wordpress.conf** - конфигурационный файл nginx для проксирования сервиса WordPress
 
 **node-app.js** - программа на языке javascript для сервиса Node.js
+
+**web.yml** - плэйбук
 
 ## выбранный вариант стенда
 - nginx + php-fpm (laravel/wordpress) + python (flask/django) + js(react/angular)
