@@ -17,7 +17,10 @@
 **node-app.js** - программа на языке javascript для сервиса Node.js
 
 ## выбранный вариант стенда
-- nginx + php-fpm (laravel/wordpress) + python (flask/django) + js(react/angular);
+- nginx + php-fpm (laravel/wordpress) + python (flask/django) + js(react/angular)
+
+## способ реализации
+- через установку пакетов, конфиги. Для автоматизации используется ansible.
 
 ## Результат работы стенда:
 
